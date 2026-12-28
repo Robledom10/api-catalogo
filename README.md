@@ -181,6 +181,66 @@ La colección arma el token antes de cada petición. Después de cada respuesta 
 completos: retirar y reingresar un producto, cambiar un precio y repetirlo con la misma clave, crear una reseña y ver el
 resumen, recorrer el árbol.
 
+## Balanceo y middleware `servedBy`
+
+### Cómo se reparte el tráfico
+
+Swarm publica el puerto 8080 con su balanceador (ingress). Cuando llega una conexión nueva, la manda a una de las
+réplicas que están vivas, y la siguiente conexión va a otra. Si una réplica se cae, deja de recibir tráfico hasta que
+Swarm crea su reemplazo. El reparto es por conexión y no por petición: Postman reutiliza la conexión, por eso varias
+peticiones seguidas pueden caer en la misma réplica.
+
+### Cómo sé qué réplica respondió
+
+Hice [ServidoPorMiddleware](Shared/Middleware/ServidoPorMiddleware.cs) para que cada respuesta de `/api` diga quién la
+atendió:
+
+- Agrega los headers `X-Served-By-Host` (el nombre del contenedor) y `X-Served-By-IP` (la IP que Docker le dio).
+- Agrega el campo `servedBy` al final del JSON:
+
+```json
+{
+  "success": true,
+  "result": { "...": "..." },
+  "message": "...",
+  "servedBy": { "ip": "10.0.1.4", "host": "api-2" }
+}
+```
+
+`/health` y `/swagger` no lo llevan, porque no son de la API.
+
+Lo hice con un middleware y no en cada controller por dos razones:
+
+1. **Lo escribo una sola vez** y sirve para los 21 endpoints.
+2. **También les llega a los errores.** Cuando se lanza una excepción, el controller nunca llega a su `return`. El
+   middleware envuelve toda la petición, así que ve la respuesta final, sea de éxito o de error. Por eso en
+   [Program.cs](Program.cs) va antes que `ReglaNegocioMiddleware`.
+
+Para poder agregar `servedBy` al final, el middleware no deja que la respuesta salga directo al cliente. La guarda
+primero en memoria (`MemoryStream`), le agrega el campo, recalcula el `Content-Length` y solo entonces la envía.
+
+### Una IP por réplica
+
+Con las 5 réplicas arriba, cada `curl` abre una conexión nueva y cae en la siguiente réplica:
+
+```bash
+for i in 1 2 3 4 5 6; do
+  curl -s -D - -o /dev/null -H "Authorization: Bearer $TOKEN" -H "Origin: http://localhost" \
+    http://localhost:8080/api/v1/monedas | grep -i x-served-by
+done
+```
+
+| Réplica | IP |
+|---|---|
+| api-1 | 10.0.1.3 |
+| api-2 | 10.0.1.4 |
+| api-3 | 10.0.1.5 |
+| api-4 | 10.0.1.9 |
+| api-5 | 10.0.1.10 |
+
+Las 5 respondieron, cada una con su IP, y la sexta petición volvió a api-4. Captura:
+[IP por réplica](docs/evidencias/04-ip-por-replica.png).
+
 ## Prueba de balanceo y de fallo
 
 Con 5 réplicas corrí la colección en el Runner (3 iteraciones, 519 pruebas). A mitad de la corrida eliminé una réplica:
@@ -203,7 +263,8 @@ Reparto en la corrida con fallo: api-1 34, **api-2 23**, api-3 32, api-4 34, api
 
 Capturas: [Runner normal](docs/evidencias/01-runner-sin-fallo.png),
 [réplica eliminada y recreada](docs/evidencias/02-replica-eliminada-y-recreada.png),
-[Runner con la réplica eliminada](docs/evidencias/03-runner-con-replica-eliminada.png).
+[Runner con la réplica eliminada](docs/evidencias/03-runner-con-replica-eliminada.png),
+[IP por réplica](docs/evidencias/04-ip-por-replica.png).
 
 ## Seguridad
 
