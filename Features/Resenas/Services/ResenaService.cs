@@ -70,7 +70,7 @@ public sealed class ResenaService : IResenaService
             if (creada is null)
             {
                 // No debería pasar: el INSERT siempre devuelve la fila creada (OUTPUT INSERTED).
-                throw new InvalidOperationException("No se pudo leer la reseña recién creada.");
+                throw new ResenaNoCreadaException(productoId);
             }
 
             // 4. Confirmar.
