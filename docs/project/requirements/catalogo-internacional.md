@@ -18,8 +18,6 @@
 
 **No incluye**
 
-- Buscar y filtrar productos por texto, y la lista de productos sin traducción. Ver el
-  [ADR del 2026-12-28](../../decisions/2026-12-28_no-agregar-busqueda-ni-lista-sin-traduccion.md).
 - Crear, editar o borrar productos, categorías, traducciones o tasas de cambio.
 - Programar un precio para una fecha futura.
 - Tablas o columnas nuevas.
@@ -98,4 +96,3 @@ El ciclo de vida del producto está en el [README principal](../../../README.md#
 - [Patrón State dentro de `Models/`](../../decisions/2026-12-22_lifecycle-state-pattern-in-models.md)
 - [Docker Swarm sobre Docker Desktop](../../decisions/2026-12-27_swarm-en-docker-desktop.md)
 - [La base de datos queda fuera del stack](../../decisions/2026-12-27_base-de-datos-fuera-del-stack.md)
-- [No agregar búsqueda ni lista de productos sin traducción](../../decisions/2026-12-28_no-agregar-busqueda-ni-lista-sin-traduccion.md)

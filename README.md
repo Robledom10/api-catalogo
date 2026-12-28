@@ -216,4 +216,3 @@ secrets de Swarm. El contenedor corre con el usuario `app`, no root. Todo el SQL
 - [Patrón State dentro de `Models/`](docs/decisions/2026-12-22_lifecycle-state-pattern-in-models.md)
 - [Docker Swarm sobre Docker Desktop](docs/decisions/2026-12-27_swarm-en-docker-desktop.md)
 - [La base de datos queda fuera del stack](docs/decisions/2026-12-27_base-de-datos-fuera-del-stack.md)
-- [No agregar búsqueda ni lista de productos sin traducción](docs/decisions/2026-12-28_no-agregar-busqueda-ni-lista-sin-traduccion.md)

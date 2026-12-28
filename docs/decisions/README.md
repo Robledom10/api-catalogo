@@ -65,7 +65,6 @@ Enlaces a archivos, documentos u otros ADR relacionados.
 | 2026-12-22 | [Patrón State del ciclo de vida del producto dentro de `Models/`](2026-12-22_lifecycle-state-pattern-in-models.md) | Aceptada | feature, ciclo de vida, dominio |
 | 2026-12-27 | [Docker Swarm sobre Docker Desktop](2026-12-27_swarm-en-docker-desktop.md) | Aceptada | infraestructura, docker, swarm |
 | 2026-12-27 | [La base de datos queda fuera del stack de Swarm](2026-12-27_base-de-datos-fuera-del-stack.md) | Aceptada | infraestructura, docker, swarm, base de datos |
-| 2026-12-28 | [No agregar búsqueda ni lista de productos sin traducción](2026-12-28_no-agregar-busqueda-ni-lista-sin-traduccion.md) | Aceptada | alcance, api, catálogo |
 
 ---
 
