@@ -1,0 +1,98 @@
+# ─── Build output ────────────────────────────────────────────────────────────
+bin/
+obj/
+out/
+publish/
+artifacts/
+
+# ─── NuGet ───────────────────────────────────────────────────────────────────
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+packages/
+# Keep nuget.config committed (contains feed URLs / PAT env-var refs)
+# but ignore any local-only overrides
+nuget.config.user
+
+# ─── IDE — Visual Studio ─────────────────────────────────────────────────────
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.sln.ide/
+.vscode/
+*.code-workspace
+
+# ─── IDE — JetBrains Rider / ReSharper ───────────────────────────────────────
+.idea/
+*.DotSettings.user
+_ReSharper*/
+*.resharper
+*.resharper.user
+
+# ─── MSBuild ─────────────────────────────────────────────────────────────────
+*.binlog
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+# ─── .NET local tools manifest cache ────────────────────────────────────────
+# Keep .config/dotnet-tools.json committed; ignore restored tool binaries
+.config/*.lock.json
+
+# ─── Test results & coverage ─────────────────────────────────────────────────
+TestResults/
+coverage/
+CoverageReport/
+*.trx
+*.coverage
+*.coveragexml
+lcov.info
+
+# ─── Publish profiles (per-developer targets) ────────────────────────────────
+**/Properties/PublishProfiles/
+
+# ─── Entity Framework ────────────────────────────────────────────────────────
+# Never ignore Migrations/ — those are source-controlled
+*.ef.json
+
+# ─── Docker ──────────────────────────────────────────────────────────────────
+.dockerignore.local
+docker-compose.override.yml
+
+# ─── Secrets & local overrides ───────────────────────────────────────────────
+.env
+.env.*
+appsettings.*.Local.json
+appsettings.Local.json
+secrets.json
+secrets.*.json
+launchSettings.json.user
+# Tiene la contraseña real de SQL Server y el JWT para "dotnet run" local; nunca se sube al repositorio.
+Properties/launchSettings.json
+
+# ─── Logs & crash dumps ──────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+*.dmp
+crash*.json
+
+# ─── AI assistants — local/per-user state only ───────────────────────────────
+# The shared CLAUDE.md, skills/ trees and copilot-instructions MUST be
+# committed. Only per-user local state is excluded.
+.claude/settings.local.json
+.claude/*.local.*
+.github/copilot/*.local.*
+
+# ─── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+tools/dev/.mcp-tokens*.json
