@@ -7,12 +7,13 @@ version: "3.8"                                    # Versión del formato de arch
 services:                                         # Los servicios (contenedores) que forman el stack.
 
   api:                                            # Servicio de la API. Swarm lo llama "semillero_api".
-    image: semillero-catalogo-api:1.0             # Imagen construida con el Dockerfile de este proyecto.
+    image: semillero-catalogo-api:1.1             # Imagen construida con el Dockerfile de este proyecto.
     hostname: "api-{{.Task.Slot}}"                # Nombre de cada réplica: api-1, api-2, api-3… Es el "host" que muestra servedBy.
     ports:                                        # Puertos publicados hacia afuera del Swarm.
       - "8080:8080"                               # Puerto 8080 de tu PC → 8080 del contenedor. Swarm reparte las peticiones entre réplicas.
     environment:                                  # Configuración que no es secreta (sobrescribe appsettings.json).
       ASPNETCORE_ENVIRONMENT: "Production"        # Modo producción: exige token, aplica Origin y no expone Swagger.
+      TZ: "America/Bogota"                        # Hora de Colombia. Sin esto usa UTC, y después de las 7 p. m. un precio quedaría con fecha de mañana.
       Redis__Connection: "redis:6379,abortConnect=false"  # Redis del stack. "redis" es el nombre del servicio de abajo.
       Origin__Protocols__0: "http"                # Origin: se acepta http, porque la demo local no tiene certificado.
       Origin__Protocols__1: "https"               # Origin: y también https.

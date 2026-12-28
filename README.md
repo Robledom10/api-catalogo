@@ -118,7 +118,7 @@ docker swarm init
 
 # Imagen. El PAT de NuGet va como secret de BuildKit y no queda en la imagen.
 read -rs -p "PAT de NuGet: " OPC_NUGET_PAT; export OPC_NUGET_PAT
-DOCKER_BUILDKIT=1 docker build --secret id=nuget_pat,env=OPC_NUGET_PAT -t semillero-catalogo-api:1.0 .
+DOCKER_BUILDKIT=1 docker build --secret id=nuget_pat,env=OPC_NUGET_PAT -t semillero-catalogo-api:1.1 .
 unset OPC_NUGET_PAT
 
 # Secrets: así ninguna contraseña queda escrita en el YAML.
