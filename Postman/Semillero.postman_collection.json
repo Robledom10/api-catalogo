@@ -1,0 +1,2747 @@
+{
+  "info": {
+    "_postman_id": "433147ba-e4f2-4d10-8056-dec99fcbb8bd",
+    "name": "Semillero",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "44599807",
+    "_collection_link": "https://go.postman.co/collection/44599807-433147ba-e4f2-4d10-8056-dec99fcbb8bd?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "CicloVida",
+      "item": [
+        {
+          "name": "Ver estado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Está en venta\", () => pm.expect(pm.response.json().result.estado).to.eql(\"EN_VENTA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}/ciclo-vida",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}",
+                "ciclo-vida"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descontinuar en venta (rechazado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Código PRODUCTO_EN_VENTA\", () =>",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRODUCTO_EN_VENTA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}/descontinuacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}",
+                "descontinuacion"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retirar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Queda fuera de venta\", () => pm.expect(pm.response.json().result.estado).to.eql(\"FUERA_DE_VENTA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}/retiro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}",
+                "retiro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reingreso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Vuelve a venta\", () => pm.expect(pm.response.json().result.estado).to.eql(\"EN_VENTA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}/reingreso",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}",
+                "reingreso"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto Inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Código PRODUCTO_NO_ENCONTRADO\", () =>",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRODUCTO_NO_ENCONTRADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/999999/ciclo-vida",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "999999",
+                "ciclo-vida"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen por estado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Trae los estados con sus totales\", function () {",
+                  "    const estados = pm.response.json().result;",
+                  "    pm.expect(estados.length).to.be.above(0);",
+                  "    estados.forEach(function (e) {",
+                  "        pm.expect([\"EN_VENTA\", \"FUERA_DE_VENTA\", \"DESCONTINUADO\"]).to.include(e.estado);",
+                  "        // Cada producto es terminado o componente: las dos cifras suman el total.",
+                  "        pm.expect(e.terminados + e.componentes).to.eql(e.total);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/ciclo-vida",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "ciclo-vida"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Monedas",
+      "item": [
+        {
+          "name": "Listar Monedas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Convierte el texto de la respuesta en un objeto de JavaScript.",
+                  "const cuerpo = pm.response.json();",
+                  "",
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Trae 14 monedas\", function () {",
+                  "    pm.expect(cuerpo.result.length).to.eql(14);",
+                  "});",
+                  "",
+                  "pm.test(\"El dólar tiene tasa 1 y sin fecha\", function () {",
+                  "    // find busca en la lista la primera moneda cuyo código sea USD.",
+                  "    const dolar = cuerpo.result.find(function (m) { return m.codigo === \"USD\"; });",
+                  "    pm.expect(dolar.tasa).to.eql(1);",
+                  "    pm.expect(dolar.fechaTasa).to.eql(null);",
+                  "});",
+                  "",
+                  "pm.test(\"Todas las monedas traen código, nombre y tasa\", function () {",
+                  "    cuerpo.result.forEach(function (m) {",
+                  "        pm.expect(m.codigo).to.have.lengthOf(3);",
+                  "        pm.expect(m.nombre).to.be.a(\"string\");",
+                  "        pm.expect(m.tasa).to.be.above(0);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tasa de un dia si tiene tasa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tasa = pm.response.json().result;",
+                  "",
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Usa la tasa de ese mismo día\", function () {",
+                  "    pm.expect(tasa.moneda).to.eql(\"EUR\");",
+                  "    pm.expect(tasa.tasa).to.eql(1.1291);",
+                  "    pm.expect(tasa.fechaTasa).to.eql(\"2013-07-15T00:00:00\");",
+                  "    pm.expect(tasa.esTasaAnterior).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas/EUR/tasa?fecha=2013-07-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas",
+                "EUR",
+                "tasa"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2013-07-15"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Día sin tasa: usa la anterior más reciente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tasa = pm.response.json().result;",
+                  "",
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Usa la tasa del 2011-11-30 y avisa que es anterior\", function () {",
+                  "    pm.expect(tasa.tasa).to.eql(2.1461);",
+                  "    pm.expect(tasa.fechaConsultada).to.eql(\"2012-03-01T00:00:00\");",
+                  "    pm.expect(tasa.fechaTasa).to.eql(\"2011-11-30T00:00:00\");",
+                  "    pm.expect(tasa.esTasaAnterior).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas/DEM/tasa?fecha=2012-03-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas",
+                "DEM",
+                "tasa"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2012-03-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "En minúsculas también funciona",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Acepta 'eur' y responde con 'EUR'\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().result.moneda).to.eql(\"EUR\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas/eur/tasa?fecha=2013-07-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas",
+                "eur",
+                "tasa"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2013-07-15"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "El dólar (estrategia base)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tasa = pm.response.json().result;",
+                  "",
+                  "pm.test(\"El dólar siempre vale 1 y no usa tasa de la base\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(tasa.tasa).to.eql(1);",
+                  "    pm.expect(tasa.fechaTasa).to.eql(null);",
+                  "    pm.expect(tasa.esTasaAnterior).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas/USD/tasa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas",
+                "USD",
+                "tasa"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fecha anterior a todas las tasas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cuerpo = pm.response.json();",
+                  "",
+                  "pm.test(\"Responde 422 TASA_NO_DISPONIBLE\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "    pm.expect(cuerpo.success).to.eql(false);",
+                  "    // El código de error viene en errors._code, que es una lista.",
+                  "    pm.expect(cuerpo.errors._code[0]).to.eql(\"TASA_NO_DISPONIBLE\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas/EUR/tasa?fecha=2010-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas",
+                "EUR",
+                "tasa"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2010-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Moneda que no existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cuerpo = pm.response.json();",
+                  "",
+                  "pm.test(\"Responde 404 MONEDA_NO_ENCONTRADA\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(cuerpo.errors._code[0]).to.eql(\"MONEDA_NO_ENCONTRADA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas/XYZ/tasa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas",
+                "XYZ",
+                "tasa"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fecha inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400 y dice que la fecha está mal\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    // Este error lo arma ASP.NET y tiene otro formato: errors.fecha en vez de errors._code.",
+                  "    pm.expect(pm.response.json().errors.fecha[0]).to.include(\"1753-01-01\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas/EUR/tasa?fecha=0001-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas",
+                "EUR",
+                "tasa"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "0001-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin token responde 601 No autorizado\", function () {",
+                  "    // 601 no es un código HTTP estándar; es el que usa Optiplant para \"no autorizado\".",
+                  "    pm.expect(pm.response.code).to.eql(601);",
+                  "    pm.expect(pm.response.json().message).to.eql(\"No autorizado\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Precios",
+      "item": [
+        {
+          "name": "Historial: periodos sin cruces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const historial = pm.response.json().result;",
+                  "",
+                  "pm.test(\"El periodo vigente es el primero y no tiene fecha de fin\", function () {",
+                  "    pm.expect(historial.periodos[0].hasta).to.eql(null);",
+                  "    pm.expect(historial.periodos[0].precio).to.eql(historial.precioActual);",
+                  "});",
+                  "",
+                  "pm.test(\"Ningún periodo se cruza con el siguiente\", function () {",
+                  "    // Van del más nuevo al más viejo: cada periodo debe terminar antes de que empiece el más nuevo.",
+                  "    for (let i = 0; i < historial.periodos.length - 1; i++) {",
+                  "        const nuevo = historial.periodos[i];",
+                  "        const viejo = historial.periodos[i + 1];",
+                  "        pm.expect(new Date(viejo.hasta)).to.be.below(new Date(nuevo.desde));",
+                  "    }",
+                  "});",
+                  "",
+                  "// Se guardan para las pruebas siguientes.",
+                  "pm.collectionVariables.set(\"precioActualSimulacion\", historial.precioActual);",
+                  "pm.collectionVariables.set(\"periodosSimulacion\", historial.periodos.length);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Margen: cumple costo + 15 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El precio mínimo es el costo + 15 %, redondeado hacia arriba al centavo\", function () {",
+                  "    const margen = pm.response.json().result;",
+                  "    const esperado = Math.ceil(margen.costo * 1.15 * 100) / 100;",
+                  "    pm.expect(margen.precioMinimo).to.eql(esperado);",
+                  "    pm.expect(margen.cumpleMargen).to.eql(margen.precio >= margen.precioMinimo);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/margen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "margen"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Simular un cambio válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Es simulación y trae el precio nuevo\", function () {",
+                  "    const simulacion = pm.response.json().result;",
+                  "    pm.expect(simulacion.esSimulacion).to.eql(true);",
+                  "    pm.expect(simulacion.precioNuevo).to.eql(40);",
+                  "    pm.expect(simulacion.precioNuevo).to.be.at.least(simulacion.precioMinimo);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/simulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "simulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": 40 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "La simulación no guardó nada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Tiene los mismos periodos y el mismo precio que antes de simular\", function () {",
+                  "    const historial = pm.response.json().result;",
+                  "    pm.expect(historial.periodos.length).to.eql(Number(pm.collectionVariables.get(\"periodosSimulacion\")));",
+                  "    pm.expect(historial.precioActual).to.eql(Number(pm.collectionVariables.get(\"precioActualSimulacion\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Precio bajo el margen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código PRECIO_BAJO_MARGEN\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRECIO_BAJO_MARGEN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/simulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "simulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": 10 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mismo precio que el actual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código PRECIO_SIN_CAMBIO\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRECIO_SIN_CAMBIO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/simulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "simulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": {{precioActualSimulacion}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fecha futura",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código FECHA_VIGENCIA_FUTURA\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"FECHA_VIGENCIA_FUTURA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/simulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "simulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": 40, \"desde\": \"2030-01-01\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fecha que se cruza con un periodo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código FECHA_ANTERIOR_A_VIGENCIA\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"FECHA_ANTERIOR_A_VIGENCIA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/simulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "simulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": 40, \"desde\": \"2013-01-01\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Componente sin precio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código PRODUCTO_SIN_PRECIO\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRODUCTO_SIN_PRECIO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/1/precios/simulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "1",
+                "precios",
+                "simulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": 40 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cuerpo vacío",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Código DATOS_INVALIDOS con el error en Precio\", function () {",
+                  "    const errores = pm.response.json().errors;",
+                  "    pm.expect(errores._code[0]).to.eql(\"DATOS_INVALIDOS\");",
+                  "    pm.expect(errores).to.have.property(\"Precio\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/simulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "simulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Código PRODUCTO_NO_ENCONTRADO\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRODUCTO_NO_ENCONTRADO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/999999/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "999999",
+                "precios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Conversión a EUR en una fecha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Usa el precio y la tasa de esa fecha\", function () {",
+                  "    const conversion = pm.response.json().result;",
+                  "    pm.expect(conversion.moneda).to.eql(\"EUR\");",
+                  "    pm.expect(conversion.precioUsd).to.eql(34.99);",
+                  "    pm.expect(conversion.precioConvertido).to.be.closeTo(conversion.precioUsd * conversion.tasa, 0.01);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/conversion?moneda=EUR&fecha=2013-07-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "conversion"
+              ],
+              "query": [
+                {
+                  "key": "moneda",
+                  "value": "EUR"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2013-07-15"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Conversión con moneda inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Código MONEDA_NO_ENCONTRADA\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"MONEDA_NO_ENCONTRADA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/conversion?moneda=XYZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "conversion"
+              ],
+              "query": [
+                {
+                  "key": "moneda",
+                  "value": "XYZ"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Conversión sin moneda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Código DATOS_INVALIDOS con el error en moneda\", function () {",
+                  "    const errores = pm.response.json().errors;",
+                  "    pm.expect(errores._code[0]).to.eql(\"DATOS_INVALIDOS\");",
+                  "    pm.expect(errores).to.have.property(\"moneda\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/conversion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "conversion"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Conversión antes del primer precio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código PRECIO_NO_DISPONIBLE\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRECIO_NO_DISPONIBLE\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoSimulacion}}/precios/conversion?moneda=EUR&fecha=2005-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoSimulacion}}",
+                "precios",
+                "conversion"
+              ],
+              "query": [
+                {
+                  "key": "moneda",
+                  "value": "EUR"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2005-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alertas de margen al 100 %",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Todos los productos de la lista están bajo el margen pedido\", function () {",
+                  "    const alertas = pm.response.json().result;",
+                  "    pm.expect(alertas.length).to.be.above(0);",
+                  "    alertas.forEach(function (a) {",
+                  "        pm.expect(a.precio).to.be.below(a.costo * 2);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/precios/alertas-margen?porcentaje=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "precios",
+                "alertas-margen"
+              ],
+              "query": [
+                {
+                  "key": "porcentaje",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alertas con porcentaje inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Código DATOS_INVALIDOS con el error en porcentaje\", function () {",
+                  "    const errores = pm.response.json().errors;",
+                  "    pm.expect(errores._code[0]).to.eql(\"DATOS_INVALIDOS\");",
+                  "    pm.expect(errores).to.have.property(\"porcentaje\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/precios/alertas-margen?porcentaje=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "precios",
+                "alertas-margen"
+              ],
+              "query": [
+                {
+                  "key": "porcentaje",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cambio sin Idempotency-Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Código DATOS_INVALIDOS con el error en Idempotency-Key\", function () {",
+                  "    const errores = pm.response.json().errors;",
+                  "    pm.expect(errores._code[0]).to.eql(\"DATOS_INVALIDOS\");",
+                  "    pm.expect(errores).to.have.property(\"Idempotency-Key\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoCambio}}/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoCambio}}",
+                "precios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": 50 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar precio",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Un producto admite un solo cambio de precio por día. Por eso la clave y el precio salen de la fecha de hoy:",
+                  "// la primera vez del día se cambia el precio, y cualquier repetición ese día (otra iteración u otra corrida",
+                  "// del Runner) usa la misma clave y recibe la respuesta guardada en Redis, sin cambiar nada.",
+                  "const ahora = new Date();",
+                  "const hoy = ahora.getFullYear() + \"-\" + (ahora.getMonth() + 1) + \"-\" + ahora.getDate();",
+                  "",
+                  "// Días desde 1970 en hora local: dos días seguidos dan precios distintos (entre 30 y 79).",
+                  "const dias = Math.floor((ahora.getTime() - ahora.getTimezoneOffset() * 60000) / 86400000);",
+                  "const precio = 30 + (dias % 50);",
+                  "",
+                  "pm.collectionVariables.set(\"precioNuevo\", precio);",
+                  "pm.collectionVariables.set(\"claveCambio\", \"postman-\" + pm.collectionVariables.get(\"productoCambio\") + \"-\" + hoy);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Queda con el precio nuevo\", function () {",
+                  "    const cambio = pm.response.json().result;",
+                  "    pm.expect(cambio.esSimulacion).to.eql(false);",
+                  "    pm.expect(cambio.precioNuevo).to.eql(Number(pm.collectionVariables.get(\"precioNuevo\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveCambio}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoCambio}}/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoCambio}}",
+                "precios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": {{precioNuevo}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Repetir el cambio con la misma clave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Devuelve la respuesta guardada sin cambiar nada\", function () {",
+                  "    pm.expect(pm.response.json().result.repetida).to.eql(true);",
+                  "    pm.expect(pm.response.headers.get(\"Idempotency-Replayed\")).to.eql(\"true\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveCambio}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoCambio}}/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoCambio}}",
+                "precios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": {{precioNuevo}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Misma clave con otro precio",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"precioOtro\", Number(pm.collectionVariables.get(\"precioNuevo\")) + 1);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código CLAVE_IDEMPOTENCIA_REUTILIZADA\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"CLAVE_IDEMPOTENCIA_REUTILIZADA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveCambio}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoCambio}}/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoCambio}}",
+                "precios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"precio\": {{precioOtro}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial después del cambio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El periodo vigente tiene el precio nuevo y empieza el día siguiente al cierre del anterior\", function () {",
+                  "    const historial = pm.response.json().result;",
+                  "    const vigente = historial.periodos[0];",
+                  "    const anterior = historial.periodos[1];",
+                  "    pm.expect(historial.precioActual).to.eql(Number(pm.collectionVariables.get(\"precioNuevo\")));",
+                  "    pm.expect(vigente.hasta).to.eql(null);",
+                  "    const unDia = 24 * 60 * 60 * 1000;",
+                  "    pm.expect(new Date(vigente.desde) - new Date(anterior.hasta)).to.eql(unDia);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoCambio}}/precios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoCambio}}",
+                "precios"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reseñas",
+      "item": [
+        {
+          "name": "Resumen antes de reseñar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set(\"totalResenasAntes\", pm.response.json().result.total);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoResena}}/resenas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoResena}}",
+                "resenas",
+                "resumen"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear reseña",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Un email solo puede reseñar un producto una vez: cada iteración usa un email nuevo.",
+                  "pm.collectionVariables.set(\"emailResena\", \"postman\" + Date.now() + \"@prueba.test\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Devuelve la reseña creada sin el email\", function () {",
+                  "    const resena = pm.response.json().result;",
+                  "    pm.expect(resena.calificacion).to.eql(4);",
+                  "    pm.expect(resena).to.not.have.property(\"email\");",
+                  "    pm.collectionVariables.set(\"resenaId\", resena.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoResena}}/resenas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoResena}}",
+                "resenas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombre\": \"Postman\", \"email\": \"{{emailResena}}\", \"calificacion\": 4, \"comentario\": \"Prueba automática\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mismo email en mayúsculas (duplicada)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"emailResenaMayusculas\", pm.collectionVariables.get(\"emailResena\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Código RESENA_DUPLICADA\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"RESENA_DUPLICADA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoResena}}/resenas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoResena}}",
+                "resenas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombre\": \"Postman\", \"email\": \"  {{emailResenaMayusculas}} \", \"calificacion\": 5 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumen después de reseñar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const resumen = pm.response.json().result;",
+                  "",
+                  "pm.test(\"Hay una reseña más\", function () {",
+                  "    pm.expect(resumen.total).to.eql(Number(pm.collectionVariables.get(\"totalResenasAntes\")) + 1);",
+                  "});",
+                  "",
+                  "pm.test(\"La distribución tiene 5 barras, de 5 a 1, que suman el total\", function () {",
+                  "    pm.expect(resumen.distribucion.length).to.eql(5);",
+                  "    pm.expect(resumen.distribucion[0].estrellas).to.eql(5);",
+                  "    let suma = 0;",
+                  "    resumen.distribucion.forEach(function (barra) { suma = suma + barra.cantidad; });",
+                  "    pm.expect(suma).to.eql(resumen.total);",
+                  "});",
+                  "",
+                  "pm.test(\"El promedio está entre 1 y 5\", function () {",
+                  "    pm.expect(resumen.promedio).to.be.within(1, 5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoResena}}/resenas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoResena}}",
+                "resenas",
+                "resumen"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar reseñas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La reseña creada aparece primero (la más nueva)\", function () {",
+                  "    const resenas = pm.response.json().result;",
+                  "    pm.expect(resenas[0].id).to.eql(Number(pm.collectionVariables.get(\"resenaId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoResena}}/resenas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoResena}}",
+                "resenas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto fuera de venta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Código PRODUCTO_NO_EN_VENTA\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRODUCTO_NO_EN_VENTA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/709/resenas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "709",
+                "resenas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombre\": \"Postman\", \"email\": \"fuera@prueba.test\", \"calificacion\": 4 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Datos inválidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Trae un error por cada campo inválido\", function () {",
+                  "    const errores = pm.response.json().errors;",
+                  "    pm.expect(errores._code[0]).to.eql(\"DATOS_INVALIDOS\");",
+                  "    pm.expect(errores).to.have.property(\"Nombre\");",
+                  "    pm.expect(errores).to.have.property(\"Email\");",
+                  "    pm.expect(errores).to.have.property(\"Calificacion\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoResena}}/resenas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoResena}}",
+                "resenas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombre\": \"\", \"email\": \"no-es-email\", \"calificacion\": 7 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reseñas de producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Código PRODUCTO_NO_ENCONTRADO\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"PRODUCTO_NO_ENCONTRADO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/999999/resenas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "999999",
+                "resenas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mejor valorados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Máximo 5 productos, del mejor promedio al peor\", function () {",
+                  "    const productos = pm.response.json().result;",
+                  "    pm.expect(productos.length).to.be.at.most(5);",
+                  "    for (let i = 0; i < productos.length - 1; i++) {",
+                  "        pm.expect(productos[i].promedio).to.be.at.least(productos[i + 1].promedio);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/resenas/mejor-valorados?top=5&minimo=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resenas",
+                "mejor-valorados"
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "5"
+                },
+                {
+                  "key": "minimo",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mejor valorados con top inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Código DATOS_INVALIDOS con el error en top\", function () {",
+                  "    const errores = pm.response.json().errors;",
+                  "    pm.expect(errores._code[0]).to.eql(\"DATOS_INVALIDOS\");",
+                  "    pm.expect(errores).to.have.property(\"top\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/resenas/mejor-valorados?top=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resenas",
+                "mejor-valorados"
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Catálogo",
+      "item": [
+        {
+          "name": "Árbol del catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const raiz = pm.response.json().result;",
+                  "",
+                  "pm.test(\"La raíz es el catálogo y tiene las 4 categorías\", function () {",
+                  "    pm.expect(raiz.nivel).to.eql(\"CATALOGO\");",
+                  "    pm.expect(raiz.hijos.length).to.eql(4);",
+                  "});",
+                  "",
+                  "// Revisa un nodo y, con recursión, todos los que tiene debajo.",
+                  "function revisar(nodo) {",
+                  "    if (nodo.hijos.length === 0) {",
+                  "        pm.expect(nodo.nivel).to.eql(\"PRODUCTO\");",
+                  "        return;",
+                  "    }",
+                  "    let suma = 0;",
+                  "    let minimo = null;",
+                  "    let maximo = null;",
+                  "    nodo.hijos.forEach(function (hijo) {",
+                  "        suma = suma + hijo.productosEnVenta;",
+                  "        if (hijo.precioMinimo !== null && (minimo === null || hijo.precioMinimo < minimo)) { minimo = hijo.precioMinimo; }",
+                  "        if (hijo.precioMaximo !== null && (maximo === null || hijo.precioMaximo > maximo)) { maximo = hijo.precioMaximo; }",
+                  "        revisar(hijo);",
+                  "    });",
+                  "    pm.expect(nodo.productosEnVenta, nodo.nombre).to.eql(suma);",
+                  "    pm.expect(nodo.precioMinimo, nodo.nombre).to.eql(minimo);",
+                  "    pm.expect(nodo.precioMaximo, nodo.nombre).to.eql(maximo);",
+                  "}",
+                  "",
+                  "pm.test(\"En cada nivel: en venta = suma de los hijos, mínimo y máximo = los de los hijos\", function () {",
+                  "    revisar(raiz);",
+                  "});",
+                  "",
+                  "const bikes = raiz.hijos.find(function (c) { return c.nombre === \"Bikes\"; });",
+                  "pm.collectionVariables.set(\"categoriaId\", bikes.id);",
+                  "pm.collectionVariables.set(\"categoriaEnVenta\", bikes.productosEnVenta);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/arbol",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "arbol"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Una categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Es la misma rama que trae el árbol\", function () {",
+                  "    const categoria = pm.response.json().result;",
+                  "    pm.expect(categoria.nivel).to.eql(\"CATEGORIA\");",
+                  "    pm.expect(categoria.nombre).to.eql(\"Bikes\");",
+                  "    pm.expect(categoria.productosEnVenta).to.eql(Number(pm.collectionVariables.get(\"categoriaEnVenta\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/categorias/{{categoriaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Categoría inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Código CATEGORIA_NO_ENCONTRADA\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"CATEGORIA_NO_ENCONTRADA\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/categorias/99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "categorias",
+                "99"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto en francés",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Entrega la descripción en francés sin respaldo\", function () {",
+                  "    const ficha = pm.response.json().result;",
+                  "    pm.expect(ficha.idiomaEntregado).to.eql(\"fr\");",
+                  "    pm.expect(ficha.usoRespaldo).to.eql(false);",
+                  "    pm.expect(ficha.descripcion).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/productos/771?idioma=fr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "productos",
+                "771"
+              ],
+              "query": [
+                {
+                  "key": "idioma",
+                  "value": "fr"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto en español (respaldo en inglés)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"No hay español: entrega inglés y lo dice\", function () {",
+                  "    const cuerpo = pm.response.json();",
+                  "    pm.expect(cuerpo.result.idiomaSolicitado).to.eql(\"es\");",
+                  "    pm.expect(cuerpo.result.idiomaEntregado).to.eql(\"en\");",
+                  "    pm.expect(cuerpo.result.usoRespaldo).to.eql(true);",
+                  "    pm.expect(cuerpo.message).to.include(\"inglés\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/productos/771?idioma=ES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "productos",
+                "771"
+              ],
+              "query": [
+                {
+                  "key": "idioma",
+                  "value": "ES"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Producto sin idioma (inglés)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Por defecto usa inglés\", function () {",
+                  "    const ficha = pm.response.json().result;",
+                  "    pm.expect(ficha.idiomaSolicitado).to.eql(\"en\");",
+                  "    pm.expect(ficha.idiomaEntregado).to.eql(\"en\");",
+                  "    pm.expect(ficha.usoRespaldo).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/productos/771",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "productos",
+                "771"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Componente sin descripción ni precio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Sin descripción y sin precio\", function () {",
+                  "    const ficha = pm.response.json().result;",
+                  "    pm.expect(ficha.descripcion).to.eql(null);",
+                  "    pm.expect(ficha.precio).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/productos/1?idioma=fr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "productos",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "idioma",
+                  "value": "fr"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Idioma inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Código IDIOMA_NO_ENCONTRADO\", function () {",
+                  "    pm.expect(pm.response.json().errors._code[0]).to.eql(\"IDIOMA_NO_ENCONTRADO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/productos/771?idioma=xx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "productos",
+                "771"
+              ],
+              "query": [
+                {
+                  "key": "idioma",
+                  "value": "xx"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Idioma muy corto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Código DATOS_INVALIDOS con el error en idioma\", function () {",
+                  "    const errores = pm.response.json().errors;",
+                  "    pm.expect(errores._code[0]).to.eql(\"DATOS_INVALIDOS\");",
+                  "    pm.expect(errores).to.have.property(\"idioma\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/productos/771?idioma=x",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "productos",
+                "771"
+              ],
+              "query": [
+                {
+                  "key": "idioma",
+                  "value": "x"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cobertura de idiomas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const idiomas = pm.response.json().result;",
+                  "function buscar(codigo) {",
+                  "    return idiomas.find(function (i) { return i.idioma === codigo; });",
+                  "}",
+                  "",
+                  "pm.test(\"El inglés está al 100 % y el español al 0 %\", function () {",
+                  "    pm.expect(buscar(\"en\").porcentaje).to.eql(100);",
+                  "    pm.expect(buscar(\"es\").porcentaje).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Van de más a menos traducido\", function () {",
+                  "    for (let i = 0; i < idiomas.length - 1; i++) {",
+                  "        pm.expect(idiomas[i].modelosTraducidos).to.be.at.least(idiomas[i + 1].modelosTraducidos);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/idiomas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "idiomas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin token responde 601 No autorizado\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(601);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo/arbol",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo",
+                "arbol"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// En Production la API exige el header Origin con un dominio permitido (ver docker-stack.yml).",
+          "pm.request.headers.upsert({ key: \"Origin\", value: \"http://localhost\" });",
+          "",
+          "// Builds a JWT signed with jwtSecret before every request",
+          "const secret = pm.variables.get(\"jwtSecret\");",
+          "if (!secret) {",
+          "    throw new Error(\"Falta la variable jwtSecret en la colección o en el entorno.\");",
+          "}",
+          "",
+          "const base64Url = words => CryptoJS.enc.Base64.stringify(words)",
+          "    .replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+          "const encode = obj => base64Url(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)));",
+          "",
+          "const now = Math.floor(Date.now() / 1000);",
+          "const header = encode({ alg: \"HS256\", typ: \"JWT\" });",
+          "const payload = encode({",
+          "    id_user: 1, id_role: 1, id_app: 0,",
+          "    email: \"prueba@local.test\", username: \"prueba\", role: \"prueba\",",
+          "    name: \"Prueba\", name_and_user: \"Prueba\", correlation_id: \"postman\",",
+          "    iss: \"optiplant\", aud: \"optiplant\", exp: now + 3600",
+          "});",
+          "const signature = base64Url(CryptoJS.HmacSHA256(header + \".\" + payload, secret));",
+          "pm.collectionVariables.set(\"token\", header + \".\" + payload + \".\" + signature);"
+        ],
+        "type": "text/javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Paso 6: toda respuesta de /api dice qué réplica la atendió.",
+          "if (pm.request.url.getPath().startsWith(\"/api/\")) {",
+          "    pm.test(\"Dice qué réplica respondió (servedBy)\", function () {",
+          "        const host = pm.response.headers.get(\"X-Served-By-Host\");",
+          "        const ip = pm.response.headers.get(\"X-Served-By-IP\");",
+          "        pm.expect(host).to.be.a(\"string\");",
+          "        pm.expect(ip).to.be.a(\"string\");",
+          "",
+          "        // El campo del JSON dice lo mismo que los headers y va al final.",
+          "        const cuerpo = pm.response.json();",
+          "        pm.expect(cuerpo.servedBy.host).to.eql(host);",
+          "        pm.expect(cuerpo.servedBy.ip).to.eql(ip);",
+          "        pm.expect(Object.keys(cuerpo).pop()).to.eql(\"servedBy\");",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "jwtSecret",
+      "value": ""
+    },
+    {
+      "key": "productoId",
+      "value": "680"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "productoSimulacion",
+      "value": "708"
+    },
+    {
+      "key": "productoCambio",
+      "value": "711"
+    },
+    {
+      "key": "productoResena",
+      "value": "937"
+    }
+  ]
+}
