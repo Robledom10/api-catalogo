@@ -1,0 +1,69 @@
+# Stack "semillero" para Docker Swarm.
+# Despliegue: docker stack deploy -c docker-stack.yml semillero
+# Las contraseñas NO están en este archivo: llegan como secrets de Swarm (ver la sección "secrets" al final).
+
+version: "3.8"                                    # Versión del formato de archivo que entiende "docker stack deploy".
+
+services:                                         # Los servicios (contenedores) que forman el stack.
+
+  api:                                            # Servicio de la API. Swarm lo llama "semillero_api".
+    image: semillero-catalogo-api:1.0             # Imagen construida con el Dockerfile de este proyecto.
+    hostname: "api-{{.Task.Slot}}"                # Nombre de cada réplica: api-1, api-2, api-3… Es el "host" que muestra servedBy.
+    ports:                                        # Puertos publicados hacia afuera del Swarm.
+      - "8080:8080"                               # Puerto 8080 de tu PC → 8080 del contenedor. Swarm reparte las peticiones entre réplicas.
+    environment:                                  # Configuración que no es secreta (sobrescribe appsettings.json).
+      ASPNETCORE_ENVIRONMENT: "Production"        # Modo producción: exige token, aplica Origin y no expone Swagger.
+      Redis__Connection: "redis:6379,abortConnect=false"  # Redis del stack. "redis" es el nombre del servicio de abajo.
+      Origin__Protocols__0: "http"                # Origin: se acepta http, porque la demo local no tiene certificado.
+      Origin__Protocols__1: "https"               # Origin: y también https.
+      Origin__Domains__0: "localhost"             # Origin: solo se aceptan peticiones que digan venir de localhost.
+    secrets:                                      # Secrets que recibe este servicio. Llegan como archivos en /run/secrets.
+      - source: catalogo_jwt                      # Secret creado con "docker secret create catalogo_jwt -".
+        target: JWT_SECRET_KEY                    # Nombre del archivo; docker-entrypoint.sh lo convierte en la variable JWT_SECRET_KEY.
+      - source: catalogo_db                       # Secret con la cadena de conexión a SQL Server (incluye la contraseña).
+        target: Database__Default__ConnectionString  # Se convierte en la variable que reemplaza Database:Default:ConnectionString.
+    networks:                                     # Redes a las que se conecta la API.
+      - red-catalogo                              # Red privada donde la API encuentra a Redis.
+    healthcheck:                                  # Cómo sabe Swarm si una réplica está sana.
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/live"]  # Pide /health/live dentro del contenedor; si falla, no está sana.
+      interval: 15s                               # Lo revisa cada 15 segundos.
+      timeout: 3s                                 # Si tarda más de 3 segundos, cuenta como fallo.
+      retries: 3                                  # Con 3 fallos seguidos, la réplica se marca "unhealthy" y Swarm la reemplaza.
+      start_period: 20s                           # Los primeros 20 segundos no cuentan: la API está arrancando.
+    deploy:                                       # Cómo despliega Swarm este servicio.
+      replicas: 3                                 # 3 copias de la API. Para escalar: docker service scale semillero_api=5
+      restart_policy:                             # Qué hacer cuando una réplica se cae.
+        condition: any                            # Reiniciarla siempre, termine con error o no (por ejemplo, tras un docker rm -f).
+        delay: 5s                                 # Espera 5 segundos antes de crear la nueva.
+        window: 30s                               # Si la nueva aguanta 30 segundos, el reinicio cuenta como exitoso.
+      update_config:                              # Cómo se actualiza a una imagen nueva sin apagar el servicio.
+        parallelism: 1                            # Actualiza una réplica a la vez; las demás siguen atendiendo.
+        delay: 10s                                # Espera 10 segundos entre una réplica y la siguiente.
+        order: start-first                        # Primero arranca la réplica nueva y después apaga la vieja.
+        failure_action: rollback                  # Si la versión nueva falla, vuelve a la anterior.
+      rollback_config:                            # Cómo se hace esa vuelta atrás.
+        parallelism: 1                            # También de una réplica a la vez.
+        order: start-first                        # También arrancando primero y apagando después.
+      resources:                                  # Recursos máximos por réplica, para que 5 réplicas quepan en el PC.
+        limits:                                   # Límites duros.
+          cpus: "0.50"                            # Medio núcleo de CPU por réplica.
+          memory: 256M                            # 256 MB de memoria por réplica.
+
+  redis:                                          # Servicio de Redis: guarda las claves de idempotencia del cambio de precio.
+    image: public.ecr.aws/docker/library/redis:alpine  # Redis oficial (copia en el registro público de AWS).
+    networks:                                     # Redes de Redis.
+      - red-catalogo                              # La misma red de la API. No publica puertos: solo la API lo ve.
+    deploy:                                       # Despliegue de Redis.
+      replicas: 1                                 # Una sola copia: todas las réplicas de la API comparten este Redis.
+      restart_policy:                             # Si Redis se cae…
+        condition: any                            # …Swarm lo vuelve a levantar.
+
+networks:                                         # Redes del stack.
+  red-catalogo:                                   # Red privada entre la API y Redis.
+    driver: overlay                               # Overlay: red de Swarm, funciona aunque los contenedores estén en máquinas distintas.
+
+secrets:                                          # Secrets que usa el stack.
+  catalogo_jwt:                                   # Clave para firmar los tokens JWT (32 caracteres o más).
+    external: true                                # Ya existe en Swarm (docker secret create); no se escribe aquí.
+  catalogo_db:                                    # Cadena de conexión a SQL Server, con su contraseña.
+    external: true                                # Ya existe en Swarm; así la contraseña nunca está en este archivo.
