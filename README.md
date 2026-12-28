@@ -6,7 +6,8 @@ réplicas, y cada respuesta dice qué réplica la atendió (`servedBy`).
 
 No agregué tablas ni columnas: todo sale de las tablas que ya trae AdventureWorks.
 
-Más detalle de cómo está construido por dentro: [docs/OVERVIEW.md](docs/OVERVIEW.md).
+Más detalle de cómo está construido por dentro: [docs/OVERVIEW.md](docs/OVERVIEW.md). El alcance y los casos de
+uso están en [docs/project/](docs/project/README.md), y las tablas y transacciones en [docs/db/](docs/db/README.md).
 
 ## Arquitectura
 
@@ -36,17 +37,47 @@ para la idempotencia del cambio de precio. SQL Server queda fuera del stack
 8. **Cambio de precio idempotente**: con el header `Idempotency-Key`, repetir la petición no cambia el precio dos veces,
    aunque caiga en otra réplica.
 
+## Ciclo de vida del producto
+
+```mermaid
+stateDiagram-v2
+    [*] --> EN_VENTA
+    EN_VENTA --> FUERA_DE_VENTA : retiro
+    FUERA_DE_VENTA --> EN_VENTA : reingreso
+    FUERA_DE_VENTA --> DESCONTINUADO : descontinuacion
+    DESCONTINUADO --> [*]
+```
+
+El estado no se guarda en una columna, se deduce de las fechas del producto. No se puede descontinuar uno que sigue en
+venta, y uno descontinuado no vuelve a venderse. Más detalle en [CicloVida](Features/CicloVida/README.md).
+
 ## Endpoints
 
 Todos empiezan por `/api/v1` y piden token JWT. El detalle de cada uno está en [docs/api/](docs/api/).
 
-| Feature | Endpoints |
-|---|---|
-| [CicloVida](docs/api/CicloVida.md) | `GET productos/{id}/ciclo-vida`, `POST productos/{id}/retiro`, `POST productos/{id}/reingreso`, `POST productos/{id}/descontinuacion`, `GET catalogo/ciclo-vida` |
-| [Monedas](docs/api/Monedas.md) | `GET monedas`, `GET monedas/{codigo}/tasa?fecha=` |
-| [Precios](docs/api/Precios.md) | `GET productos/{id}/precios`, `POST productos/{id}/precios`, `POST productos/{id}/precios/simulacion`, `GET productos/{id}/precios/conversion?moneda=&fecha=`, `GET productos/{id}/precios/margen`, `GET precios/alertas-margen?porcentaje=` |
-| [Reseñas](docs/api/Resenas.md) | `POST productos/{id}/resenas`, `GET productos/{id}/resenas`, `GET productos/{id}/resenas/resumen`, `GET resenas/mejor-valorados?top=&minimo=` |
-| [Catálogo](docs/api/Catalogo.md) | `GET catalogo/arbol`, `GET catalogo/categorias/{id}`, `GET catalogo/productos/{id}?idioma=`, `GET catalogo/idiomas` |
+| # | Feature | Endpoint | Qué resuelve |
+|---|---|---|---|
+| 1 | [CicloVida](docs/api/CicloVida.md) | `GET productos/{id}/ciclo-vida` | Saber si un producto se puede vender, retirar o descontinuar |
+| 2 | [CicloVida](docs/api/CicloVida.md) | `POST productos/{id}/retiro` | Dejar de vender un producto sin perderlo |
+| 3 | [CicloVida](docs/api/CicloVida.md) | `POST productos/{id}/reingreso` | Volver a vender un producto retirado |
+| 4 | [CicloVida](docs/api/CicloVida.md) | `POST productos/{id}/descontinuacion` | Cerrar un producto para siempre |
+| 5 | [CicloVida](docs/api/CicloVida.md) | `GET catalogo/ciclo-vida` | Ver cuántos productos hay en cada estado |
+| 6 | [Monedas](docs/api/Monedas.md) | `GET monedas` | Saber en qué monedas se puede cotizar |
+| 7 | [Monedas](docs/api/Monedas.md) | `GET monedas/{codigo}/tasa?fecha=` | Conocer la tasa de una fecha, o la anterior más reciente |
+| 8 | [Precios](docs/api/Precios.md) | `GET productos/{id}/precios` | Ver el precio vigente y cómo ha cambiado |
+| 9 | [Precios](docs/api/Precios.md) | `POST productos/{id}/precios` | Cambiar el precio sin perder la historia ni duplicar el cambio |
+| 10 | [Precios](docs/api/Precios.md) | `POST productos/{id}/precios/simulacion` | Saber si un precio es válido antes de cambiarlo |
+| 11 | [Precios](docs/api/Precios.md) | `GET productos/{id}/precios/conversion?moneda=&fecha=` | Cotizar a un cliente en su moneda |
+| 12 | [Precios](docs/api/Precios.md) | `GET productos/{id}/precios/margen` | Revisar cuánto se gana con un producto |
+| 13 | [Precios](docs/api/Precios.md) | `GET precios/alertas-margen?porcentaje=` | Encontrar los productos que se venden por debajo del margen |
+| 14 | [Reseñas](docs/api/Resenas.md) | `POST productos/{id}/resenas` | Que un cliente opine sobre un producto |
+| 15 | [Reseñas](docs/api/Resenas.md) | `GET productos/{id}/resenas` | Mostrar las opiniones de un producto |
+| 16 | [Reseñas](docs/api/Resenas.md) | `GET productos/{id}/resenas/resumen` | Mostrar el promedio y cuántas reseñas hay de cada calificación |
+| 17 | [Reseñas](docs/api/Resenas.md) | `GET resenas/mejor-valorados?top=&minimo=` | Destacar los productos mejor calificados |
+| 18 | [Catálogo](docs/api/Catalogo.md) | `GET catalogo/arbol` | Navegar todo el catálogo con conteos y rangos de precio |
+| 19 | [Catálogo](docs/api/Catalogo.md) | `GET catalogo/categorias/{id}` | Cargar solo la categoría que el cliente abrió |
+| 20 | [Catálogo](docs/api/Catalogo.md) | `GET catalogo/productos/{id}?idioma=` | Mostrar la ficha de un producto en el idioma del cliente |
+| 21 | [Catálogo](docs/api/Catalogo.md) | `GET catalogo/idiomas` | Saber qué tan traducido está el catálogo en cada idioma |
 
 En total son 21. Además están `/health/live` y `/health/ready`, sin token, para el healthcheck de Swarm.
 
@@ -185,3 +216,4 @@ secrets de Swarm. El contenedor corre con el usuario `app`, no root. Todo el SQL
 - [Patrón State dentro de `Models/`](docs/decisions/2026-12-22_lifecycle-state-pattern-in-models.md)
 - [Docker Swarm sobre Docker Desktop](docs/decisions/2026-12-27_swarm-en-docker-desktop.md)
 - [La base de datos queda fuera del stack](docs/decisions/2026-12-27_base-de-datos-fuera-del-stack.md)
+- [No agregar búsqueda ni lista de productos sin traducción](docs/decisions/2026-12-28_no-agregar-busqueda-ni-lista-sin-traduccion.md)

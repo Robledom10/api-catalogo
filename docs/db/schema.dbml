@@ -1,0 +1,124 @@
+// Tablas de AdventureWorks que usa la API. Solo las columnas que se leen o escriben.
+// La API no crea ni modifica el esquema.
+
+Project catalogo_internacional {
+  database_type: 'SQL Server'
+}
+
+Table Production.Product {
+  ProductID int [pk, increment]
+  Name nvarchar(50) [not null]
+  ProductNumber nvarchar(25) [not null]
+  FinishedGoodsFlag bit [not null, note: '1 = producto terminado, 0 = componente']
+  Color nvarchar(15)
+  StandardCost money [not null]
+  ListPrice money [not null, note: 'Precio actual en USD']
+  ProductSubcategoryID int
+  ProductModelID int
+  SellStartDate datetime [not null]
+  SellEndDate datetime [note: 'Con fecha: fuera de venta']
+  DiscontinuedDate datetime [note: 'Con fecha: descontinuado']
+  ModifiedDate datetime [not null]
+  Note: 'Lo que se vende: sus fechas dicen si está en venta y su ListPrice es el precio actual'
+}
+
+Table Production.ProductListPriceHistory {
+  ProductID int [not null]
+  StartDate datetime [not null]
+  EndDate datetime [note: 'NULL en el periodo vigente']
+  ListPrice money [not null]
+  ModifiedDate datetime [not null]
+  indexes {
+    (ProductID, StartDate) [pk]
+  }
+  Note: 'La historia de precios de cada producto'
+}
+
+Table Production.ProductCostHistory {
+  ProductID int [not null]
+  StartDate datetime [not null]
+  StandardCost money [not null]
+  indexes {
+    (ProductID, StartDate) [pk]
+  }
+  Note: 'El costo vigente en cada fecha, para revisar el margen'
+}
+
+Table Production.ProductReview {
+  ProductReviewID int [pk, increment]
+  ProductID int [not null]
+  ReviewerName nvarchar(50) [not null]
+  ReviewDate datetime [not null]
+  EmailAddress nvarchar(50) [not null]
+  Rating int [not null, note: 'De 1 a 5']
+  Comments nvarchar(3850)
+  Note: 'Las opiniones de los clientes'
+}
+
+Table Production.ProductCategory {
+  ProductCategoryID int [pk, increment]
+  Name nvarchar(50) [not null]
+  Note: 'Primer nivel del catálogo'
+}
+
+Table Production.ProductSubcategory {
+  ProductSubcategoryID int [pk, increment]
+  ProductCategoryID int [not null]
+  Name nvarchar(50) [not null]
+  Note: 'Segundo nivel del catálogo'
+}
+
+Table Production.ProductModel {
+  ProductModelID int [pk, increment]
+  Name nvarchar(50) [not null]
+  Note: 'Tercer nivel: agrupa los productos que comparten descripción'
+}
+
+Table Production.ProductDescription {
+  ProductDescriptionID int [pk, increment]
+  Description nvarchar(400) [not null]
+  Note: 'El texto que describe un modelo en un idioma'
+}
+
+Table Production.ProductModelProductDescriptionCulture {
+  ProductModelID int [not null]
+  ProductDescriptionID int [not null]
+  CultureID nchar(6) [not null]
+  indexes {
+    (ProductModelID, ProductDescriptionID, CultureID) [pk]
+  }
+  Note: 'Dice qué descripción tiene cada modelo en cada idioma'
+}
+
+Table Production.Culture {
+  CultureID nchar(6) [pk]
+  Name nvarchar(50) [not null]
+  Note: 'Los idiomas que existen'
+}
+
+Table Sales.Currency {
+  CurrencyCode nchar(3) [pk]
+  Name nvarchar(50) [not null]
+  Note: 'Las monedas que existen'
+}
+
+Table Sales.CurrencyRate {
+  CurrencyRateID int [pk, increment]
+  CurrencyRateDate datetime [not null]
+  FromCurrencyCode nchar(3) [not null]
+  ToCurrencyCode nchar(3) [not null]
+  EndOfDayRate money [not null]
+  Note: 'Cuánto vale el dólar en otra moneda cada día'
+}
+
+Ref: Production.ProductSubcategory.ProductCategoryID > Production.ProductCategory.ProductCategoryID
+Ref: Production.Product.ProductSubcategoryID > Production.ProductSubcategory.ProductSubcategoryID
+Ref: Production.Product.ProductModelID > Production.ProductModel.ProductModelID
+Ref: Production.ProductListPriceHistory.ProductID > Production.Product.ProductID
+Ref: Production.ProductCostHistory.ProductID > Production.Product.ProductID
+Ref: Production.ProductReview.ProductID > Production.Product.ProductID
+Ref: Production.ProductModelProductDescriptionCulture.ProductModelID > Production.ProductModel.ProductModelID
+Ref: Production.ProductModelProductDescriptionCulture.ProductDescriptionID > Production.ProductDescription.ProductDescriptionID
+Ref: Production.ProductModelProductDescriptionCulture.CultureID > Production.Culture.CultureID
+Ref: Sales.CurrencyRate.FromCurrencyCode > Sales.Currency.CurrencyCode
+Ref: Sales.CurrencyRate.ToCurrencyCode > Sales.Currency.CurrencyCode

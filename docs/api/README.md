@@ -8,6 +8,8 @@ Un archivo por controller, con lo que necesita quien consume la API: ruta, pará
 - [Resenas.md](Resenas.md)
 - [Catalogo.md](Catalogo.md)
 
+Para qué sirve la API y sus casos de uso: [requerimiento del catálogo](../project/requirements/catalogo-internacional.md).
+
 Todas las rutas empiezan por `/api/v1` y piden un token JWT (`[Authorize]`). Sin token, o con un `Origin` no permitido,
 la respuesta es 601. Las respuestas usan el formato de Optiplant: `success`, `result`, `message`, `correlationId` y
 `timestamp`. En los errores, el código va en `errors._code`.

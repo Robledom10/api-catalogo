@@ -4,6 +4,8 @@ Los clientes califican productos de 1 a 5 estrellas, y se puede consultar el pro
 estrella. Solo se reseñan productos en venta, y cada email reseña un producto una sola vez. Todo se guarda en
 `Production.ProductReview`.
 
+Es parte del [requerimiento del catálogo internacional](../../docs/project/requirements/catalogo-internacional.md).
+
 ## Endpoints
 
 Detalle en [docs/api/Resenas.md](../../docs/api/Resenas.md).

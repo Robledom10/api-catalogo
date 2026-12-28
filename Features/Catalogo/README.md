@@ -4,6 +4,8 @@ Muestra el catálogo como un árbol (categoría → subcategoría → modelo →
 productos hay en venta y su precio mínimo y máximo. También da la ficha de un producto en el idioma pedido, con respaldo en inglés
 cuando no hay traducción, y qué tan traducido está el catálogo en cada idioma.
 
+Es parte del [requerimiento del catálogo internacional](../../docs/project/requirements/catalogo-internacional.md).
+
 ## Endpoints
 
 Detalle en [docs/api/Catalogo.md](../../docs/api/Catalogo.md).

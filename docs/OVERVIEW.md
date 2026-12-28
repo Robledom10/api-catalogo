@@ -43,6 +43,8 @@ regla falla, el servicio lanza una excepción de `Exceptions/`. Cada feature reg
 
 ## Las tablas que se usan
 
+El detalle de cada tabla y de las transacciones está en [db/README.md](db/README.md).
+
 ```mermaid
 erDiagram
     ProductCategory ||--o{ ProductSubcategory : "tiene"

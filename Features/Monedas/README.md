@@ -4,6 +4,8 @@ Da la tasa de cambio desde el dólar, que es la moneda de todos los precios de A
 fecha. Si ese día no hay tasa, usa la más reciente anterior y lo indica con `esTasaAnterior`. Precios la usa para
 convertir precios.
 
+Es parte del [requerimiento del catálogo internacional](../../docs/project/requirements/catalogo-internacional.md).
+
 ## Endpoints
 
 Detalle en [docs/api/Monedas.md](../../docs/api/Monedas.md).

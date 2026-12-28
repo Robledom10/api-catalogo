@@ -4,6 +4,8 @@ Consulta y cambia los precios. Un precio vale durante un periodo (desde, hasta) 
 `Production.ProductListPriceHistory`. Cambiarlo cierra el periodo vigente y abre uno nuevo, sin que dos periodos se
 crucen.
 
+Es parte del [requerimiento del catálogo internacional](../../docs/project/requirements/catalogo-internacional.md).
+
 ## Endpoints
 
 Detalle en [docs/api/Precios.md](../../docs/api/Precios.md).

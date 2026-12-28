@@ -18,6 +18,8 @@ stateDiagram-v2
     DESCONTINUADO --> [*]
 ```
 
+Es parte del [requerimiento del catálogo internacional](../../docs/project/requirements/catalogo-internacional.md).
+
 ## Endpoints
 
 Detalle en [docs/api/CicloVida.md](../../docs/api/CicloVida.md).
